@@ -10,6 +10,11 @@
 // ✅ VIEWPORT OVERRIDES per feature — use test.use() in the test file, not here:
 //   test.use({ viewport: { width: 820, height: 1180 } }); // inside your test file
 // ─────────────────────────────────────────────────────────────────────────────
+const path = require('path');
+require('dotenv').config({
+  path: path.resolve(__dirname, '../.env.local'),
+  override: false,
+});
 
 const { devices } = require('@playwright/test');
 
