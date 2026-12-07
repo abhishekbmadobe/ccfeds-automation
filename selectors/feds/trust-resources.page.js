@@ -12,6 +12,7 @@ export default class TrustResourcesPage {
       hasText: 'To access the resource library',
     });
     this.signInCta = page.locator('#signin-cta:visible');
+    this.signInLink = page.getByRole('link', { name: 'Sign in', exact: true }).first();
     this.trustCenterHeading = page.locator('#adobe-trust-center');
     this.libraryDescription = this.trustCenterHeading.locator('xpath=..').locator('p')
       .filter({ hasText: 'Browse our resource library' });
@@ -19,11 +20,14 @@ export default class TrustResourcesPage {
       'Notice: Trust Center materials are confidential and subject to the applicable NDA or confidentiality agreement between you/your organization and Adobe.',
       { exact: false },
     );
+    this.publicDomainContainer = page.locator('#trustcenter-publicdomain-container');
+    this.publicDomainMessage = this.publicDomainContainer.getByText(/business account/i);
     const topFilterButtons = page.getByTestId('consonant-TopFilter-link');
     this.solutionFilter = topFilterButtons.filter({ hasText: 'Solution' });
     this.typeFilter = topFilterButtons.filter({ hasText: 'Type' });
     this.productFilter = topFilterButtons.filter({ hasText: 'Product' });
     this.resourceCards = page.getByRole('heading', { level: 2 });
+    this.resourceCardLinks = page.getByRole('link', { name: /^Read now / });
     this.managedServiceCardTitle = 'Adobe Experience Manager as a Managed Service CSA CAIQ questionnaire';
     this.managedServiceResourceLink = page.getByRole('link', {
       name: `Read now ${this.managedServiceCardTitle}`,
@@ -34,7 +38,7 @@ export default class TrustResourcesPage {
   }
 
   async validateSignedOutNotice() {
-    await expect(this.accessHeading).toBeVisible();
+    await expect(this.accessHeading).toBeVisible({ timeout: 30_000 });
     await expect(this.accessHeading).toContainText(
       'Access to this content requires an Adobe ID associated with a signed NDA.',
     );
@@ -45,6 +49,16 @@ export default class TrustResourcesPage {
     await expect(this.accessMessage).toContainText(
       'valid, active non-disclosure agreement (NDA)',
     );
+    await expect(this.signInLink).toBeVisible({ timeout: 30_000 });
+  }
+
+  async validatePublicDomainRestriction() {
+    await expect(this.publicDomainContainer).toBeVisible({ timeout: 30_000 });
+    await expect(this.publicDomainMessage).toContainText(/sign in with a business account/i);
+    await expect(this.solutionFilter).toHaveCount(0);
+    await expect(this.typeFilter).toHaveCount(0);
+    await expect(this.productFilter).toHaveCount(0);
+    await expect(this.resourceCardLinks).toHaveCount(0);
   }
 
   async clickSignIn() {
