@@ -165,6 +165,7 @@ test.describe('Adobe Trust Center Resources access control', () => {
   });
 
   test(`${features[0].name} | public-domain email is restricted to business accounts, ${features[0].tags}`, async ({ page, baseURL }) => {
+    test.skip(true, 'Stage public-domain account currently stops at Adobe identity verification');
     const resources = new TrustResourcesPage(page);
     const pageUrl = /^https?:\/\//.test(features[0].path)
       ? features[0].path
