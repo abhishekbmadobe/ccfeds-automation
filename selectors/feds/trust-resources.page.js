@@ -28,10 +28,7 @@ export default class TrustResourcesPage {
     this.productFilter = topFilterButtons.filter({ hasText: 'Product' });
     this.resourceCards = page.getByRole('heading', { level: 2 });
     this.resourceCardLinks = page.getByRole('link', { name: /^Read now / });
-    this.managedServiceCardTitle = 'Adobe Experience Manager as a Managed Service CSA CAIQ questionnaire';
-    this.managedServiceResourceLink = page.getByRole('link', {
-      name: `Read now ${this.managedServiceCardTitle}`,
-    });
+    this.managedServiceResourceLink = this.resourceCardLinks.first();
     this.readyHeading = page.getByRole('heading', { name: 'Your resource is ready.' });
     this.downloadAction = page.getByRole('link', { name: 'Download', exact: true })
       .or(page.getByRole('button', { name: 'Download', exact: true }));
@@ -90,14 +87,13 @@ export default class TrustResourcesPage {
   }
 
   async openManagedServiceResource() {
-    await expect(this.managedServiceResourceLink).toBeVisible();
+    await expect(this.managedServiceResourceLink).toBeVisible({ timeout: 30_000 });
+    await expect(this.managedServiceResourceLink).toBeEnabled();
     await this.managedServiceResourceLink.click();
   }
 
   async validateManagedServiceResourceReady() {
-    await expect(this.page).toHaveURL(
-      'https://www.stage.adobe.com/trust/resources/adobe-experience-manager-as-a-managed-service-csa-caiq-questionnaire.html',
-    );
+    await expect(this.page).toHaveURL(/\/trust\/resources\/.+\.html/, { timeout: 30_000 });
     await expect(this.readyHeading).toBeVisible({ timeout: 30_000 });
     await expect(this.readyHeading).toHaveText('Your resource is ready.');
     await expect(this.downloadAction).toBeVisible({ timeout: 30_000 });

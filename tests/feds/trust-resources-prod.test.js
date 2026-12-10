@@ -91,13 +91,12 @@ test.describe('Adobe Trust Center Resources Production @main', () => {
   });
 
   test('@trust-resources-public-email @main | public-domain account is restricted to business accounts', async ({ page }) => {
-    test.skip(true, 'Production public-domain Adobe ID is not configured yet');
     const resources = new TrustResourcesProdPage(page);
     await gotoWithRetry(page, resources.pageUrl);
     await expect(page).toHaveURL(resources.pageUrl);
 
     // This must be a separate public-domain Adobe ID; IMS2_EMAIL2 is the NDA-pending business account.
-    await signIn(page, resources, process.env.IMS2_PUBLIC_EMAIL, 'IMS2_PUBLIC_EMAIL');
+    await signIn(page, resources, process.env.IMS_EMAIL21, 'IMS_EMAIL21');
     await resources.validatePublicDomainRestriction();
   });
 

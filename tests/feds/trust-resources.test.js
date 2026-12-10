@@ -55,10 +55,11 @@ test.describe('Adobe Trust Center Resources access control', () => {
 
       await resources.clickSignIn();
 
-      const emailForm = page.locator('form#EmailForm');
-      const emailField = emailForm.locator('#EmailPage-EmailField');
-      const emailContinue = emailForm.locator('button[data-id="EmailPage-ContinueButton"]');
-      await expect(emailForm).toBeVisible();
+      const emailField = page.getByRole('textbox', {
+        name: 'Email address or mobile phone number',
+      });
+      const emailContinue = page.getByRole('button', { name: 'Continue', exact: true });
+      await expect(emailField).toBeVisible();
       const email = process.env.IMS_EMAIL.trim();
       await emailField.fill(email);
       await expect(emailField).toHaveValue(email);
@@ -165,7 +166,6 @@ test.describe('Adobe Trust Center Resources access control', () => {
   });
 
   test(`${features[0].name} | public-domain email is restricted to business accounts, ${features[0].tags}`, async ({ page, baseURL }) => {
-    test.skip(true, 'Stage public-domain account currently stops at Adobe identity verification');
     const resources = new TrustResourcesPage(page);
     const pageUrl = /^https?:\/\//.test(features[0].path)
       ? features[0].path
@@ -176,7 +176,7 @@ test.describe('Adobe Trust Center Resources access control', () => {
 
     await test.step('Sign in with the public-email Adobe ID', async () => {
       expect(process.env.IMS_EMAIL2, 'IMS_EMAIL2 must be configured for this test').toBeTruthy();
-      expect(process.env.IMS_PASS, 'IMS_PASS must be configured for this test').toBeTruthy();
+      expect(process.env.IMS2_PASS, 'IMS2_PASS must be configured for this test').toBeTruthy();
 
       await resources.clickSignIn();
 
@@ -190,7 +190,7 @@ test.describe('Adobe Trust Center Resources access control', () => {
 
       const passwordField = page.getByRole('textbox', { name: 'Password' });
       await expect(passwordField).toBeVisible({ timeout: 30_000 });
-      await passwordField.fill(process.env.IMS_PASS);
+      await passwordField.fill(process.env.IMS2_PASS);
       await page.getByRole('button', { name: 'Continue', exact: true }).click();
     });
 
